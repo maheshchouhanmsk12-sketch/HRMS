@@ -47,9 +47,9 @@
 	
 // app/config/config.php - basic application configuration
 
-define('APP_NAME', 'PHPCRM Opensource Version');
+define('APP_NAME', getenv('APP_NAME') ?: 'PHPCRM Opensource Version');
 define('APP_VERSION', '8.0.1');
-define('company_name', 'Your Company Name');
+define('company_name', getenv('COMPANY_NAME') ?: 'Your Company Name');
 define('company_logo', './media/logo-white.png');
 define('company_logo_home', './media/logo.png');
 
@@ -58,8 +58,18 @@ define('company_logo_home', './media/logo.png');
 
 // Base URL helper (adjust if deploying in subfolder)
 if (!defined('BASE_URL')) {
-    $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-    $host   = $_SERVER['HTTP_HOST'] ?? 'localhost';
-    $path   = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/\\');
-    define('BASE_URL', $scheme . '://' . $host . $path . '/');
+    $envBaseUrl = getenv('BASE_URL');
+    if ($envBaseUrl) {
+        define('BASE_URL', rtrim($envBaseUrl, '/') . '/');
+    } else {
+        $forwardedProto = strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''));
+        $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+            || $forwardedProto === 'https'
+            || (($_SERVER['HTTP_X_FORWARDED_SSL'] ?? '') === 'on');
+        $scheme = $isHttps ? 'https' : 'http';
+        $host   = $_SERVER['HTTP_HOST'] ?? 'localhost';
+        $dir    = dirname($_SERVER['SCRIPT_NAME'] ?? '/');
+        $path   = ($dir === '/' || $dir === '\\' || $dir === '.') ? '' : rtrim($dir, '/\\');
+        define('BASE_URL', $scheme . '://' . $host . $path . '/');
+    }
 }
