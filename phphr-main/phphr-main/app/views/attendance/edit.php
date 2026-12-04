@@ -35,19 +35,19 @@
         <div class="mb-3">
           <label class="form-label">Attendance Date</label>
           <input type="date" name="attendance_date" class="form-control" required
-                 value="<?= htmlspecialchars($attendance['attendance_date']) ?>">
+                 value="<?= htmlspecialchars((string)($attendance['attendance_date'] ?? '')) ?>">
         </div>
 
         <div class="mb-3">
           <label class="form-label">Check In</label>
           <input type="time" name="check_in" class="form-control"
-                 value="<?= htmlspecialchars($attendance['check_in']) ?>">
+                 value="<?= htmlspecialchars((string)($attendance['check_in'] ?? '')) ?>">
         </div>
 
         <div class="mb-3">
           <label class="form-label">Check Out</label>
           <input type="time" name="check_out" class="form-control"
-                 value="<?= htmlspecialchars($attendance['check_out']) ?>">
+                 value="<?= htmlspecialchars((string)($attendance['check_out'] ?? '')) ?>">
         </div>
 
         <div class="mb-3">

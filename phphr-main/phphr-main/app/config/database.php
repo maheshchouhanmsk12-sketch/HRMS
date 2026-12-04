@@ -48,6 +48,31 @@
 // app/config/database.php - Database connection using MySQLi
 mysqli_report(MYSQLI_REPORT_OFF);
 
+// Load optional .env file (e.g. Render Secret File /etc/secrets/.env or local .env) without overwriting real env vars
+foreach (['/etc/secrets/.env', __DIR__ . '/../../.env', __DIR__ . '/../../../../.env'] as $envFile) {
+    if (is_file($envFile) && is_readable($envFile)) {
+        $lines = file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        if ($lines !== false) {
+            foreach ($lines as $line) {
+                $line = trim($line);
+                if ($line === '' || $line[0] === '#' || strpos($line, '=') === false) {
+                    continue;
+                }
+                [$k, $v] = explode('=', $line, 2);
+                $k = trim($k);
+                $v = trim($v);
+                if (strlen($v) >= 2 && (($v[0] === '"' && $v[strlen($v) - 1] === '"') || ($v[0] === "'" && $v[strlen($v) - 1] === "'"))) {
+                    $v = substr($v, 1, -1);
+                }
+                if ($k !== '' && getenv($k) === false && !isset($_ENV[$k])) {
+                    putenv("{$k}={$v}");
+                    $_ENV[$k] = $v;
+                }
+            }
+        }
+    }
+}
+
 if (!function_exists('phphr_env')) {
     function phphr_env(array $keys, $default = '')
     {

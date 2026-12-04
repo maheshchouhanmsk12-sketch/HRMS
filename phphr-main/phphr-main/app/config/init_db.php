@@ -8,12 +8,14 @@ if (PHP_SAPI !== 'cli') {
     exit('CLI only');
 }
 
-$hasEnv = false;
-foreach (['DB_HOST', 'MYSQLHOST', 'MYSQL_HOST', 'DATABASE_URL', 'MYSQL_URL'] as $key) {
-    $val = getenv($key);
-    if ($val !== false && $val !== '') {
-        $hasEnv = true;
-        break;
+$hasEnv = is_file('/etc/secrets/.env') || is_file(__DIR__ . '/../../.env') || is_file(__DIR__ . '/../../../../.env');
+if (!$hasEnv) {
+    foreach (['DB_HOST', 'MYSQLHOST', 'MYSQL_HOST', 'DATABASE_URL', 'MYSQL_URL'] as $key) {
+        $val = getenv($key);
+        if ($val !== false && $val !== '') {
+            $hasEnv = true;
+            break;
+        }
     }
 }
 

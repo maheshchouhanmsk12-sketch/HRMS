@@ -41,18 +41,18 @@
               <?php foreach ($employees as $emp): ?>
                 <tr>
                   <td><?= $emp['id'] ?></td>
-                  <td><?= htmlspecialchars($emp['employee_code']) ?></td>
-                  <td><?= htmlspecialchars($emp['first_name'].' '.$emp['last_name']) ?></td>
-                  <td><?= htmlspecialchars($emp['phone']) ?></td>
-                  <td><?= htmlspecialchars($emp['department'] ?? '-') ?></td>
-                  <td><?= htmlspecialchars($emp['designation']) ?></td>
-                  <td><?= number_format($emp['salary'], 2) ?></td>
+                  <td><?= htmlspecialchars((string)($emp['employee_code'] ?? '')) ?></td>
+                  <td><?= htmlspecialchars(trim(($emp['first_name'] ?? '').' '.($emp['last_name'] ?? ''))) ?></td>
+                  <td><?= htmlspecialchars((string)($emp['phone'] ?? '')) ?></td>
+                  <td><?= htmlspecialchars((string)($emp['department'] ?? '-')) ?></td>
+                  <td><?= htmlspecialchars((string)($emp['designation'] ?? '')) ?></td>
+                  <td><?= number_format((float)($emp['salary'] ?? 0), 2) ?></td>
                   <td>
                     <span class="badge bg-<?= $emp['status'] ? 'success' : 'danger' ?>">
                       <?= $emp['status'] ? 'Active' : 'Inactive' ?>
                     </span>
                   </td>
-                  <td><?= htmlspecialchars($emp['date_of_joining']) ?></td>
+                  <td><?= htmlspecialchars((string)($emp['date_of_joining'] ?? '')) ?></td>
                   <td>
                     <a href="employees.php?a=edit&id=<?= $emp['id'] ?>"
                        class="btn btn-sm btn-primary">Edit</a>

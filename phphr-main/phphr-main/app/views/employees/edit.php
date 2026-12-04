@@ -22,43 +22,43 @@
         <div class="mb-3">
           <label class="form-label">First Name</label>
           <input type="text" class="form-control" name="first_name" required
-                 value="<?= htmlspecialchars($employee['first_name']) ?>">
+                 value="<?= htmlspecialchars((string)($employee['first_name'] ?? '')) ?>">
         </div>
 
         <div class="mb-3">
           <label class="form-label">Last Name</label>
           <input type="text" class="form-control" name="last_name" required
-                 value="<?= htmlspecialchars($employee['last_name']) ?>">
+                 value="<?= htmlspecialchars((string)($employee['last_name'] ?? '')) ?>">
         </div>
 
         <div class="mb-3">
           <label class="form-label">Phone</label>
           <input type="text" class="form-control" name="phone" required
-                 value="<?= htmlspecialchars($employee['phone']) ?>">
+                 value="<?= htmlspecialchars((string)($employee['phone'] ?? '')) ?>">
         </div>
 
         <div class="mb-3">
           <label class="form-label">Department</label>
           <input type="text" class="form-control" name="department" required
-                 value="<?= htmlspecialchars($employee['department']) ?>">
+                 value="<?= htmlspecialchars((string)($employee['department'] ?? '')) ?>">
         </div>
 
         <div class="mb-3">
           <label class="form-label">Designation</label>
           <input type="text" class="form-control" name="designation" required
-                 value="<?= htmlspecialchars($employee['designation']) ?>">
+                 value="<?= htmlspecialchars((string)($employee['designation'] ?? '')) ?>">
         </div>
 
         <div class="mb-3">
           <label class="form-label">Date of Joining</label>
           <input type="date" class="form-control" name="date_of_joining" required
-                 value="<?= htmlspecialchars($employee['date_of_joining']) ?>">
+                 value="<?= htmlspecialchars((string)($employee['date_of_joining'] ?? '')) ?>">
         </div>
 
         <div class="mb-3">
           <label class="form-label">Salary</label>
           <input type="number" step="0.01" class="form-control" name="salary" required
-                 value="<?= htmlspecialchars($employee['salary']) ?>">
+                 value="<?= htmlspecialchars((string)($employee['salary'] ?? '')) ?>">
         </div>
 
         <div class="mb-3">

@@ -1,5 +1,8 @@
 FROM php:8.2-apache
 
+# Use production PHP configuration so warnings/deprecations are logged instead of breaking HTML/headers
+RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+
 # Install required PHP MySQL extensions
 RUN docker-php-ext-install mysqli pdo_mysql \
     && a2enmod rewrite headers
@@ -8,7 +11,7 @@ RUN docker-php-ext-install mysqli pdo_mysql \
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \
     && sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf \
-    && printf '<Directory /var/www/html/public>\n\tOptions Indexes FollowSymLinks\n\tAllowOverride All\n\tRequire all granted\n</Directory>\n' > /etc/apache2/conf-available/phphr.conf \
+    && printf 'ServerName localhost\n<Directory /var/www/html/public>\n\tOptions Indexes FollowSymLinks\n\tAllowOverride All\n\tRequire all granted\n</Directory>\n' > /etc/apache2/conf-available/phphr.conf \
     && a2enconf phphr
 
 WORKDIR /var/www/html
