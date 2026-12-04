@@ -16,14 +16,17 @@ RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-av
 
 WORKDIR /var/www/html
 
-# Copy application source
+# Copy application source and CA certificates
 COPY phphr-main/phphr-main/ /var/www/html/
+COPY certs/ /var/www/html/certs/
 
 # Copy entrypoint script (strip CRLF in case edited on Windows)
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN sed -i 's/\r$//' /usr/local/bin/docker-entrypoint.sh \
     && chmod +x /usr/local/bin/docker-entrypoint.sh \
-    && chown -R www-data:www-data /var/www/html
+    && chown -R www-data:www-data /var/www/html \
+    && chmod 755 /var/www/html/certs \
+    && chmod 644 /var/www/html/certs/*
 
 EXPOSE 80
 

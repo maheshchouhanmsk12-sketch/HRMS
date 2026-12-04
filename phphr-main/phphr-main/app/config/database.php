@@ -126,21 +126,60 @@ if ($dbUrl !== '') {
     }
 }
 
+if (!function_exists('phphr_resolve_ca_path')) {
+    function phphr_resolve_ca_path(string $caPath): ?string
+    {
+        $isAbsolute = ($caPath !== '' && ($caPath[0] === '/' || $caPath[0] === '\\'))
+            || preg_match('/^[A-Za-z]:[\\\\\/]/', $caPath) === 1;
+
+        $candidates = $isAbsolute
+            ? [$caPath]
+            : [
+                $caPath,
+                __DIR__ . '/../../' . ltrim($caPath, '/\\'),
+                __DIR__ . '/../../../../' . ltrim($caPath, '/\\'),
+            ];
+
+        foreach ($candidates as $candidate) {
+            if (is_file($candidate)) {
+                return realpath($candidate) ?: $candidate;
+            }
+        }
+
+        return null;
+    }
+}
+
 $conn = mysqli_init();
 if (!$conn) {
     die("Database initialization failed.");
 }
 
+$caFileEnv = phphr_env(['DB_SSL_CA'], '');
+$caFile    = '';
+if ($caFileEnv !== '') {
+    $resolvedCa = phphr_resolve_ca_path($caFileEnv);
+    if ($resolvedCa === null) {
+        die("Database connection failed: DB_SSL_CA certificate file not found ({$caFileEnv}).");
+    }
+    if (!is_readable($resolvedCa)) {
+        die("Database connection failed: DB_SSL_CA certificate file is not readable ({$resolvedCa}).");
+    }
+    $caFile = $resolvedCa;
+    if (!$useSsl && $sslRaw === '') {
+        $useSsl = true;
+    }
+}
+
 $connectFlags = 0;
 if ($useSsl) {
-    $caFile = phphr_env(['DB_SSL_CA'], '');
-    $caPem  = phphr_env(['DB_SSL_CA_PEM'], '');
+    $caPem = phphr_env(['DB_SSL_CA_PEM'], '');
     if ($caFile === '' && $caPem !== '') {
         $tmpCa = sys_get_temp_dir() . '/phphr-db-ca.pem';
         file_put_contents($tmpCa, $caPem);
         $caFile = $tmpCa;
     }
-    if ($caFile !== '' && file_exists($caFile)) {
+    if ($caFile !== '') {
         mysqli_ssl_set($conn, null, null, $caFile, null, null);
         $connectFlags = MYSQLI_CLIENT_SSL;
     } else {
