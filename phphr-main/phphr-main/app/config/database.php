@@ -190,6 +190,30 @@ if ($useSsl) {
 
 $connected = @mysqli_real_connect($conn, $host, $user, $pass, $db, $port, null, $connectFlags);
 
+// If database does not exist yet (errno 1049), attempt to create it automatically
+if (!$connected && mysqli_connect_errno() === 1049 && $db !== '') {
+    $tmpConn = mysqli_init();
+    if ($tmpConn) {
+        if ($useSsl) {
+            mysqli_ssl_set($tmpConn, null, null, $caFile !== '' ? $caFile : null, null, null);
+        }
+        if (@mysqli_real_connect($tmpConn, $host, $user, $pass, '', $port, null, $connectFlags)) {
+            $safeDb = str_replace('`', '``', $db);
+            @mysqli_query($tmpConn, "CREATE DATABASE IF NOT EXISTS `{$safeDb}` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci");
+            mysqli_close($tmpConn);
+            $conn = mysqli_init();
+            if ($conn) {
+                if ($useSsl) {
+                    mysqli_ssl_set($conn, null, null, $caFile !== '' ? $caFile : null, null, null);
+                }
+                $connected = @mysqli_real_connect($conn, $host, $user, $pass, $db, $port, null, $connectFlags);
+            }
+        } else {
+            mysqli_close($tmpConn);
+        }
+    }
+}
+
 // Check connection
 if (!$connected) {
     die("Database connection failed: " . mysqli_connect_error());

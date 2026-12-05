@@ -106,6 +106,16 @@ class AuthController
         $sql  = "SELECT id, password_hash FROM phphr_users WHERE email = ? LIMIT 1";
         $stmt = $this->conn->prepare($sql);
         if (!$stmt) {
+            require_once __DIR__ . '/../config/schema.php';
+            $schemaErr = null;
+            if (phphr_ensure_schema($this->conn, $schemaErr)) {
+                $stmt = $this->conn->prepare($sql);
+            } else {
+                error_log("PHPHR schema init failed during login: " . ($schemaErr ?: 'Unknown error'));
+            }
+        }
+        if (!$stmt) {
+            error_log("PHPHR login prepare failed: " . $this->conn->error);
             header('Location: index.php?error=db_error');
             exit;
         }

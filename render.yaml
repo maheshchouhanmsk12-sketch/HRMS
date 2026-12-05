@@ -9,7 +9,7 @@ services:
       - key: DB_HOST
         sync: false
       - key: DB_PORT
-        value: "3306"
+        value: "4000"
       - key: DB_NAME
         value: "phphr_free"
       - key: DB_USER
@@ -18,5 +18,7 @@ services:
         sync: false
       - key: DB_SSL
         value: "true"
+      - key: DB_SSL_CA
+        value: "/var/www/html/certs/isrgrootx1.pem"
       - key: COMPANY_NAME
         value: "Your Company Name"
